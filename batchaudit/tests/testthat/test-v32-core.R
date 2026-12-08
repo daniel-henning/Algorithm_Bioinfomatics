@@ -110,3 +110,27 @@ test_that("v3.2.1 Core Regression Suite", {
   expect_true(inherits(r13, "batch_confounding_assessment"))
   expect_true(is.list(r13$association))
 })
+
+test_that("Bootstrap preserves global RNG state", {
+  set.seed(2026)
+  if (!exists(".Random.seed", envir = .GlobalEnv)) set.seed(2026)
+  old_seed <- get(".Random.seed", envir = .GlobalEnv)
+  suppressWarnings(
+    assess_batch_confounding(
+      batch = rep(c("B1", "B2"), each = 20),
+      condition = rep(c("Ctrl", "Treat"), times = 20),
+      bootstrap = 100,
+      verbose = FALSE
+    )
+  )
+  expect_identical(get(".Random.seed", envir = .GlobalEnv), old_seed)
+})
+
+test_that("Fixed seed produces identical bootstrap CI", {
+  b <- rep(c("B1", "B2", "B3"), each = 15)
+  c <- sample(rep(c("Ctrl", "Treat", "Other"), each = 15))
+  r1 <- suppressWarnings(assess_batch_confounding(b, c, seed = 99, bootstrap = 100, verbose = FALSE))
+  r2 <- suppressWarnings(assess_batch_confounding(b, c, seed = 99, bootstrap = 100, verbose = FALSE))
+  expect_equal(r1$association$ci, r2$association$ci)
+  expect_equal(r1$association$v_for_decision, r2$association$v_for_decision)
+})
