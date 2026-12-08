@@ -1,0 +1,20 @@
+Package: batchaudit
+Type: Package
+Title: Batch and Biological Condition Confounding Assessment
+Version: 3.2.1
+Authors@R: person("Omics", "Developer", email = "dev@example.com", role = c("aut", "cre"))
+Description: Provides a lightweight, statistically rigorous framework to evaluate
+    confounding and design identifiability between experimental batches and biological
+    conditions before performing batch correction in bulk and single-cell omics studies.
+    Association strength (Cramer's V) and design identifiability (design-matrix rank +
+    bipartite graph connectivity) are evaluated independently. Only rank deficiency or
+    graph disconnection triggers a CRITICAL risk level.
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.1
+Imports:
+    stats,
+    methods
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
