@@ -184,7 +184,9 @@ assess_batch_confounding <- function(
   }
 
   # 5. Cramer's V + decision estimand (2x2 uses uncorrected)
-  calc_v <- function(tab, use_corrected) {
+  # force_estimand = TRUE keeps the same estimand as the main analysis
+  # even if a bootstrap table collapses to 2x2
+  calc_v <- function(tab, use_corrected, force_estimand = FALSE) {
     nn <- sum(tab)
     rr <- nrow(tab)
     ccc <- ncol(tab)
@@ -196,7 +198,10 @@ assess_batch_confounding <- function(
     )
     if (!is.finite(cs)) return(NA_real_)
     v_raw <- sqrt(as.numeric(cs) / (nn * dfm))
-    if (!use_corrected || (rr == 2L && ccc == 2L)) return(min(max(v_raw, 0), 1))
+    # Only auto-switch to uncorrected for 2x2 when NOT forced (main analysis path)
+    if (!use_corrected || (!force_estimand && rr == 2L && ccc == 2L)) {
+      return(min(max(v_raw, 0), 1))
+    }
     phi2  <- as.numeric(cs) / nn
     phi2c <- max(0, phi2 - (rr - 1L) * (ccc - 1L) / (nn - 1L))
     rc    <- rr - (rr - 1L)^2 / (nn - 1L)
@@ -232,7 +237,7 @@ assess_batch_confounding <- function(
         if (invalid) {
           NA_real_
         } else {
-          calc_v(tb, use_corrected = use_corr_flag)
+          calc_v(tb, use_corrected = use_corr_flag, force_estimand = TRUE)
         }
       })
     })

@@ -19,8 +19,16 @@ audit_seurat_batch <- function(seurat_obj, batch_col, condition_col, donor_col, 
   if (!inherits(seurat_obj, "Seurat")) {
     stop("输入对象必须是 Seurat 实例。")
   }
-  # Prefer public accessor when available
-  meta <- tryCatch(seurat_obj[[]], error = function(e) seurat_obj@meta.data)
+  # Use public metadata accessor only; fail clearly if unavailable
+  meta <- tryCatch(
+    seurat_obj[[]],
+    error = function(e) {
+      stop(
+        "无法通过公开接口 seurat_obj[[]] 读取元数据。",
+        "请确认 Seurat 版本支持该接口，或手动提取 meta.data 后调用 assess_batch_confounding()。"
+      )
+    }
+  )
   req_cols <- c(batch_col, condition_col, donor_col)
   if (!all(req_cols %in% colnames(meta))) {
     stop(
