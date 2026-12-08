@@ -1,7 +1,7 @@
 # batchaudit
 
 **Batch and Biological Condition Confounding Assessment**  
-Version 3.2.1 (P0 frozen)
+Version 3.2.1 (development)
 
 轻量、统计严谨的批次混杂审计工具。在进行任何批次校正（ComBat、Harmony、removeBatchEffect 等）之前，先回答：
 
@@ -11,7 +11,7 @@ Version 3.2.1 (P0 frozen)
 - 只有 **秩亏** 或 **二部图不连通** 才会判定为 `CRITICAL`。
 - 局部缺组 → `PARTIALLY_IDENTIFIABLE`，不会错误熔断。
 
-零重型依赖（仅 `stats` / `utils`）。Seurat / SingleCellExperiment 封装仅在运行时使用对应包。
+核心仅依赖 `stats` 与 `methods`。Seurat / SummarizedExperiment 为可选 Suggests，仅在调用对应适配器时需要。
 
 ---
 
@@ -81,15 +81,12 @@ res <- audit_sce_batch(
 )
 ```
 
-## 配对 / 纵向设计预处理
 
 ```r
-# 同一患者有 Tumor + Normal
   meta          = clinical,
   batch_col     = "cohort",
   condition_col = "tissue",
   subject_col   = "patient_id",
-  mode          = "profile"   # 或 "split"
 )
 res <- assess_batch_confounding(
   prof$batch_profile,
@@ -118,7 +115,6 @@ res <- assess_batch_confounding(
 devtools::test("batchaudit")
 ```
 
-包含 11 项确定性回归测试（T01–T09、T11）+ 配对预处理测试。
 
 ---
 
