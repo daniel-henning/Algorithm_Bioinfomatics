@@ -81,21 +81,6 @@ res <- audit_sce_batch(
 )
 ```
 
-
-```r
-  meta          = clinical,
-  batch_col     = "cohort",
-  condition_col = "tissue",
-  subject_col   = "patient_id",
-)
-res <- assess_batch_confounding(
-  prof$batch_profile,
-  prof$condition_profile,
-  subject_id = prof$subject_id,
-  experimental_unit = "subject"
-)
-```
-
 ---
 
 ## 决策逻辑（冻结）
